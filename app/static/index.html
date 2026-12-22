@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070912">
+  <meta name="description" content="Astra AI — умный ИИ-ассистент: чат, файлы, библиотека промптов">
+  <title>Astra AI — умный ИИ-ассистент</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Загрузка -->
+    <div id="boot-loader" class="boot-loader">
+      <div class="boot-orb">✦</div>
+      <div class="boot-text">Astra AI</div>
+      <div class="boot-dots"><i></i><i></i><i></i></div>
+    </div>
+
+    <!-- Вход / регистрация -->
+    <section id="auth-screen" class="auth-screen hidden">
+      <div class="auth-bg" aria-hidden="true">
+        <span class="blob b1"></span>
+        <span class="blob b2"></span>
+        <span class="blob b3"></span>
+        <div class="grid-glow"></div>
+      </div>
+      <div class="auth-card">
+        <div class="brand brand-lg">
+          <div class="logo">✦</div>
+          <div>
+            <h1>Astra AI</h1>
+            <p>Умный ассистент, который всегда под рукой</p>
+          </div>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-mode="login" role="tab">Вход</button>
+          <button type="button" class="auth-tab" data-mode="register" role="tab">Регистрация</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <label class="field">
+            <span>Ник</span>
+            <input id="auth-username" name="username" type="text" placeholder="например, astra_fan" autocomplete="username" maxlength="32" required>
+          </label>
+          <label class="field hidden" id="auth-display-wrap">
+            <span>Отображаемое имя <em>(необязательно)</em></span>
+            <input id="auth-display" name="display_name" type="text" placeholder="Как к тебе обращаться" autocomplete="nickname" maxlength="60">
+          </label>
+          <label class="field">
+            <span>Пароль</span>
+            <input id="auth-password" name="password" type="password" placeholder="минимум 6 символов" autocomplete="current-password" maxlength="128" required>
+          </label>
+          <div id="auth-error" class="form-error hidden"></div>
+          <button type="submit" id="auth-submit" class="btn btn-primary btn-block btn-lg">Войти</button>
+        </form>
+
+        <div class="auth-features">
+          <div class="auth-feature"><span>💬</span><div><b>Умный чат</b><small>история и плавный стриминг</small></div></div>
+          <div class="auth-feature"><span>📚</span><div><b>Промпты</b><small>своя библиотека и скрытые тексты</small></div></div>
+          <div class="auth-feature"><span>📎</span><div><b>Файлы</b><small>.py .txt .html .css и другие</small></div></div>
+        </div>
+        <p class="auth-note">✨ Работает и как Telegram Mini App</p>
+      </div>
+    </section>
+
+    <!-- Основное приложение -->
+    <div id="main-screen" class="main-screen hidden">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-head">
+          <div class="brand">
+            <div class="logo logo-sm">✦</div>
+            <span>Astra AI</span>
+          </div>
+          <button id="btn-close-sidebar" class="icon-btn mobile-only" title="Закрыть меню">✕</button>
+        </div>
+
+        <button id="btn-new-chat" class="btn btn-primary btn-block new-chat-btn"><span>＋</span> Новый чат</button>
+
+        <nav class="side-nav">
+          <button class="nav-item active" data-view="chat"><span>💬</span> Чат</button>
+          <button class="nav-item" data-view="prompts"><span>📚</span> Библиотека промптов</button>
+        </nav>
+
+        <div class="side-section-title">
+          <span>История чатов</span>
+          <button id="btn-refresh-chats" class="icon-btn tiny" title="Обновить список">⟳</button>
+        </div>
+        <div id="chat-list" class="chat-list"></div>
+
+        <div class="sidebar-foot">
+          <button id="btn-settings" class="user-card" title="Профиль и настройки">
+            <div class="avatar avatar-user" id="user-avatar">A</div>
+            <div class="user-meta">
+              <b id="user-name">…</b>
+              <small id="user-username">@…</small>
+            </div>
+            <span class="gear">⚙️</span>
+          </button>
+          <button id="btn-logout" class="btn btn-ghost btn-block btn-sm">Выйти</button>
+        </div>
+      </aside>
+      <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+      <main class="content">
+        <!-- ЧАТ -->
+        <section id="view-chat" class="view view-chat">
+          <header class="topbar">
+            <button id="btn-open-sidebar" class="icon-btn mobile-only" title="Меню">☰</button>
+            <div class="topbar-title">
+              <h2 id="chat-title">Новый чат</h2>
+              <span id="chat-subtitle" class="muted">Astra AI · умный ИИ-ассистент</span>
+            </div>
+            <div class="topbar-actions">
+              <span class="badge" title="Модель ИИ">🧠 <span id="model-name">…</span></span>
+            </div>
+          </header>
+
+          <div id="chat-scroll" class="chat-scroll">
+            <div id="welcome" class="welcome">
+              <div class="hero-orb">✦</div>
+              <h1>Привет! Я <span class="grad-text">Astra</span> ✨</h1>
+              <p class="welcome-sub">Спроси что угодно, прикрепи файл с кодом или выбери готовый промпт из библиотеки.</p>
+              <div class="suggestions">
+                <button class="suggestion" data-prompt="Напиши Telegram-бота на Python с aiogram 3 с командами /start и /help и красивым меню">
+                  <span>🤖</span><div><b>Telegram-бот на aiogram</b><small>готовый код с командами</small></div>
+                </button>
+                <button class="suggestion" data-prompt="Сделай современный адаптивный лендинг на HTML, CSS и JavaScript: тёмная тема, градиенты, плавные анимации">
+                  <span>🎨</span><div><b>Красивый лендинг</b><small>HTML + CSS + JS</small></div>
+                </button>
+                <button class="suggestion" data-prompt="Объясни простыми словами, как работают async и await в Python, с примерами кода">
+                  <span>🐍</span><div><b>async/await в Python</b><small>просто и с примерами</small></div>
+                </button>
+                <button class="suggestion" data-prompt="Придумай 5 оригинальных идей для пет-проекта с ИИ и распиши, с чего начать каждую">
+                  <span>💡</span><div><b>Идеи для пет-проектов</b><small>с ИИ и планом старта</small></div>
+                </button>
+              </div>
+              <div class="welcome-tip">
+                📎 Поддерживаются файлы: <code>.py</code> <code>.txt</code> <code>.html</code> <code>.css</code> <code>.js</code> <code>.json</code> <code>.md</code> и изображения
+              </div>
+            </div>
+            <div id="messages" class="messages"></div>
+          </div>
+
+          <footer class="composer-wrap">
+            <div id="prompt-banner" class="prompt-banner hidden">
+              <span class="prompt-banner-icon">✨</span>
+              <span id="prompt-banner-text"></span>
+              <button id="btn-clear-prompt" title="Убрать промпт">✕</button>
+            </div>
+            <div id="file-chips" class="file-chips"></div>
+            <div class="composer" id="composer">
+              <button id="btn-attach" class="icon-btn attach-btn" title="Прикрепить файлы" type="button">📎</button>
+              <input id="file-input" type="file" multiple hidden>
+              <textarea id="message-input" rows="1" placeholder="Напиши сообщение…" maxlength="20000" autocomplete="off"></textarea>
+              <button id="btn-send" class="send-btn" title="Отправить (Enter)" type="button"><span>➤</span></button>
+            </div>
+            <div class="composer-hint">Enter — отправить · Shift+Enter — новая строка · файлы можно перетащить в окно</div>
+          </footer>
+        </section>
+
+        <!-- ПРОМПТЫ -->
+        <section id="view-prompts" class="view view-prompts hidden">
+          <header class="topbar">
+            <button id="btn-open-sidebar-2" class="icon-btn mobile-only" title="Меню">☰</button>
+            <div class="topbar-title">
+              <h2>📚 Библиотека промптов</h2>
+              <span class="muted">Готовые инструкции для ИИ — делись своими</span>
+            </div>
+            <div class="topbar-actions">
+              <button id="btn-add-prompt" class="btn btn-primary btn-sm">＋ <span>Добавить промпт</span></button>
+            </div>
+          </header>
+          <div class="prompts-scroll">
+            <div class="prompts-toolbar">
+              <div class="search-box">
+                <span>🔍</span>
+                <input id="prompt-search" type="search" placeholder="Поиск по названию, описанию или категории…" autocomplete="off">
+              </div>
+              <div class="chips" id="prompt-filters"></div>
+            </div>
+            <div id="prompts-grid" class="prompts-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Модальные окна -->
+    <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <div id="modal-card" class="modal-card"></div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="toast-root" class="toast-root"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
